@@ -70,7 +70,11 @@
 
     <section id="view-allcolors" class="view">
       <div class="section-heading"><div><h2>全颜色汇总</h2><p>跨所有合集按相同色号合并统计，不同合集里的同一色号会汇总到一行。</p></div></div>
-      <div class="detail-toolbar"><label class="search-box"><span>⌕</span><input id="allColorSearch" type="search" placeholder="搜索色号或颜色名称"></label></div>
+      <div class="detail-toolbar all-color-toolbar">
+        <label class="search-box"><span>⌕</span><input id="allColorSearch" type="search" placeholder="搜索色号或颜色名称或合集"></label>
+        <label class="sort-control"><span>排序方式</span><select id="allColorSort"><option value="code">色号首字母</option><option value="usedQuantity">使用数量（累计消耗）</option><option value="remaining">剩余数量</option><option value="sheetCount">使用图纸次数</option></select></label>
+        <button type="button" class="outline-btn sort-direction" id="allColorSortDirection" aria-label="切换升序降序">升序 ↑</button>
+      </div>
       <div id="allColorList" class="color-list"></div>
     </section>
 

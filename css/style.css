@@ -13,3 +13,22 @@
 .batch-search{margin:12px 0 4px;max-width:100%}
 .all-color-row{grid-template-columns:minmax(180px,1.5fr) repeat(3,minmax(90px,.7fr))}
 @media(max-width:760px){.all-color-row{grid-template-columns:1fr 1fr}.all-color-row .color-identity{grid-column:1/-1}}
+
+/* Mobile inventory metrics remain visible instead of being hidden. */
+.sort-control{display:flex;align-items:center;gap:7px;white-space:nowrap;color:var(--muted);font-size:12px}
+.sort-control select{max-width:190px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
+.sort-direction{white-space:nowrap}
+.all-color-toolbar{align-items:center;flex-wrap:wrap}
+@media(max-width:760px){
+  .color-row{grid-template-columns:minmax(0,1fr) auto;}
+  .color-row .color-identity{grid-column:1/-1;grid-row:1;}
+  .color-row .metric{display:flex;flex-direction:column;grid-column:auto;min-width:0;padding:7px 8px;background:#faf9f7;border-radius:8px;}
+  .color-row .metric small{font-size:10px;margin-bottom:2px;}
+  .color-row .metric strong{font-size:13px;overflow-wrap:anywhere;}
+  .color-row .row-actions{grid-column:2;grid-row:1;align-self:start;}
+  .all-color-row{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .all-color-row .color-identity{grid-column:1/-1;}
+  .all-color-toolbar .search-box{max-width:none;flex-basis:100%;}
+  .all-color-toolbar .sort-control{flex:1;justify-content:space-between;}
+  .sort-control select{max-width:60%;}
+}

@@ -59,7 +59,7 @@ function renderDetail() {
   const cs = colors.filter(c => c.collectionId === activeCollectionId);
   $("detailMeta").textContent = `${cs.length} 种颜色 · 剩余 ${fmt(cs.reduce((s,c)=>s+stock(c),0))} 颗`;
   const q = $("colorSearch").value.trim().toLowerCase();
-  const filtered = cs.filter(c => `${c.code} ${c.name || ""} ${c.hex}`.toLowerCase().includes(q));
+  const filtered = sortByCode(cs).filter(c => `${c.code} ${c.name || ""} ${c.hex}`.toLowerCase().includes(q));
   $("colorList").innerHTML = filtered.length ? filtered.map(c => `
     <article class="color-row">
       <div class="color-identity"><span class="swatch" style="background:${escapeHtml(c.hex)}"></span><div><strong>${escapeHtml(c.code)} ${c.name ? "· " + escapeHtml(c.name) : ""}${isLow(c) ? '<span class="low-pill">库存不足</span>' : ""}</strong><small>${escapeHtml(c.hex.toUpperCase())}</small></div></div>
@@ -71,6 +71,8 @@ function renderDetail() {
 }
 function renderAllColors() {
   const q=$("allColorSearch").value.trim().toLowerCase();
+  const sortKey=$("allColorSort")?.value || "code";
+  const direction=$("allColorSortDirection")?.dataset.direction || "asc";
   const groups=new Map();
   for(const c of colors){
     const key=String(c.code||"").trim().toLocaleUpperCase();
@@ -83,7 +85,19 @@ function renderAllColors() {
     g.count++;
     if(!g.name&&c.name)g.name=c.name;
   }
-  const rows=[...groups.values()].sort((a,b)=>codeCollator.compare(String(a.code).charAt(0).toUpperCase(),String(b.code).charAt(0).toUpperCase())||codeCollator.compare(a.code,b.code));
+  const rows=[...groups.values()];
+  rows.sort((a,b)=>{
+    let result;
+    if(sortKey==="code"){
+      const ai=String(a.code||"").trim().charAt(0).toLocaleUpperCase();
+      const bi=String(b.code||"").trim().charAt(0).toLocaleUpperCase();
+      result=codeCollator.compare(ai,bi)||codeCollator.compare(String(a.code||""),String(b.code||""));
+    }else{
+      result=Number(a[sortKey]||0)-Number(b[sortKey]||0);
+      if(result===0)result=codeCollator.compare(String(a.code||""),String(b.code||""));
+    }
+    return direction==="desc"?-result:result;
+  });
   const filtered=rows.filter(g=>`${g.code} ${g.name} ${[...g.collections].join(" ")}`.toLowerCase().includes(q));
   $("allColorList").innerHTML=filtered.length?filtered.map(g=>`
     <article class="color-row all-color-row">
@@ -93,6 +107,7 @@ function renderAllColors() {
       <div class="metric"><small>使用图纸次数合计</small><strong>${fmt(g.sheetCount)}</strong></div>
     </article>`).join(""):`<div class="empty-state"><h3>${q?"没有找到匹配的颜色":"还没有颜色数据"}</h3><p>${q?"请换一个色号或颜色名称试试。":"添加颜色后，这里会自动按色号汇总所有合集的库存。"}</p></div>`;
 }
+
 function showView(view) {
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.view === view));
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === `view-${view}`));
@@ -256,6 +271,14 @@ $("applyConsumeBtn").onclick=async()=>{
   await refresh();notify(`已消耗 ${updates.length} 种颜色；对应使用图纸次数各加 1`);
 };
 $("allColorSearch").oninput=renderAllColors;
+$("allColorSort").onchange=renderAllColors;
+$("allColorSortDirection").dataset.direction="asc";
+$("allColorSortDirection").onclick=()=>{
+  const next=$("allColorSortDirection").dataset.direction==="asc"?"desc":"asc";
+  $("allColorSortDirection").dataset.direction=next;
+  $("allColorSortDirection").textContent=next==="asc"?"升序 ↑":"降序 ↓";
+  renderAllColors();
+};
 $("exportJsonBtn").onclick=exportJson;$("exportExcelBtn").onclick=exportExcel;$("importJsonInput").onchange=e=>importJson(e.target.files[0]);$("importExcelInput").onchange=e=>importExcel(e.target.files[0]);
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>showView(b.dataset.view));
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$(b.dataset.close).close());
