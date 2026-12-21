@@ -32,3 +32,13 @@
   .all-color-toolbar .sort-control{flex:1;justify-content:space-between;}
   .sort-control select{max-width:60%;}
 }
+
+/* Collection color rows: keep all three inventory metrics on one responsive line. */
+@media(max-width:760px){
+  .color-row{position:relative;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:7px;padding:10px;}
+  .color-row .color-identity{grid-column:1/-1;grid-row:auto;min-width:0;padding-right:72px;}
+  .color-row .metric{grid-column:auto;grid-row:auto;min-width:0;padding:7px 6px;text-align:center;}
+  .color-row .metric small{font-size:clamp(9px,2.7vw,11px);line-height:1.35;overflow-wrap:anywhere;}
+  .color-row .metric strong{font-size:clamp(11px,3.2vw,14px);line-height:1.35;overflow-wrap:anywhere;}
+  .color-row .row-actions{position:absolute;top:10px;right:10px;grid-column:auto;grid-row:auto;}
+}
