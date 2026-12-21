@@ -102,6 +102,7 @@
         <article class="backup-card"><div class="backup-icon">↧</div><h3>完整备份</h3><p>导出全部合集、颜色、数量和提醒阈值。文件格式为 JSON，可用于恢复数据或迁移设备。</p><button class="primary-btn" id="exportJsonBtn">导出完整备份</button></article>
         <article class="backup-card"><div class="backup-icon green">▦</div><h3>表格导出</h3><p>把所有合集和颜色整理成 Excel 表格，方便查看、筛选和保存。</p><button class="primary-btn" id="exportExcelBtn">导出 Excel 表格</button></article>
         <article class="backup-card"><div class="backup-icon amber">↥</div><h3>恢复完整备份</h3><p>从之前导出的 JSON 文件恢复数据。恢复会替换当前浏览器中的全部库存数据。</p><label class="file-btn">选择 JSON 备份<input type="file" id="importJsonInput" accept=".json,application/json"></label></article>
+        <article class="backup-card"><div class="backup-icon amber">▤</div><h3>表格导入</h3><p>导入 Excel 库存表格。按合集名称和色号匹配，已有颜色更新数据，新颜色自动添加，不会删除其他库存。</p><label class="file-btn">选择 Excel 表格<input type="file" id="importExcelInput" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></label></article>
       </div>
       <div class="notice"><strong>数据说明</strong><p>网站使用浏览器 IndexedDB 保存数据。手机和电脑的浏览器数据默认不自动同步；请通过 JSON 备份文件在设备之间迁移。清除浏览器网站数据可能会删除库存，请定期备份。</p></div>
     </section>

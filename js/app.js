@@ -169,6 +169,49 @@ async function importJson(file){
     activeCollectionId=null;$("colorSearch").value="";await refresh();notify("备份恢复成功");
   }catch(e){alert(`无法恢复备份：${e.message}`);}finally{$("importJsonInput").value="";}
 }
+
+async function importExcel(file){
+  if(!file)return;
+  try{
+    if(!window.XLSX)throw new Error("Excel 组件加载失败，请检查网络后重试");
+    const data=new Uint8Array(await file.arrayBuffer());
+    const wb=XLSX.read(data,{type:"array"});
+    const sheet=wb.Sheets["拼豆库存"]||wb.Sheets[wb.SheetNames[0]];
+    if(!sheet)throw new Error("表格中没有可读取的工作表");
+    const rows=XLSX.utils.sheet_to_json(sheet,{defval:"",raw:false});
+    if(!rows.length)throw new Error("库存工作表没有数据");
+    const first=rows[0];
+    const required=["合集","色号","HEX颜色","剩余数量"];
+    if(!required.every(k=>Object.prototype.hasOwnProperty.call(first,k)))throw new Error("表格列名不正确。请使用网站导出的 Excel，至少需要：合集、色号、HEX颜色、剩余数量。");
+    const parsed=rows.map((r,i)=>{
+      const collectionName=String(r["合集"]||"").trim(),code=String(r["色号"]||"").trim(),hex=String(r["HEX颜色"]||"").trim().toUpperCase();
+      const number=(v,label)=>{const n=Number(v===""?0:String(v).replace(/,/g,""));if(!Number.isSafeInteger(n)||n<0)throw new Error(`第 ${i+2} 行的「${label}」必须是大于或等于 0 的整数`);return n;};
+      if(!collectionName||!code)throw new Error(`第 ${i+2} 行缺少合集名称或色号`);
+      if(!/^#[0-9A-F]{6}$/.test(hex))throw new Error(`第 ${i+2} 行 HEX 颜色格式不正确`);
+      return {collectionName,code,name:String(r["颜色名称"]||"").trim(),hex,usedQuantity:number(r["使用数量"],"使用数量"),remaining:number(r["剩余数量"],"剩余数量"),sheetCount:number(r["使用图纸次数"],"使用图纸次数")};
+    });
+    const unique=new Set();
+    for(const r of parsed){const key=r.collectionName.toLowerCase()+"\u0000"+r.code.toUpperCase();if(unique.has(key))throw new Error(`表格中存在重复记录：${r.collectionName} / ${r.code}`);unique.add(key);}
+    if(!confirm(`准备导入 ${parsed.length} 条颜色记录。相同合集和色号的记录将更新，新的合集或颜色将添加；其他未出现在表格中的数据会保留。确定继续吗？`))return;
+    const currentCollections=[...collections],currentColors=[...colors];
+    const collectionMap=new Map(currentCollections.map(c=>[c.name.trim().toLowerCase(),c]));
+    const colorMap=new Map(currentColors.map(c=>[c.collectionId+"\u0000"+String(c.code).trim().toUpperCase(),c]));
+    let addedCollections=0,addedColors=0,updatedColors=0;
+    for(const r of parsed){
+      let collection=collectionMap.get(r.collectionName.toLowerCase());
+      if(!collection){collection={id:uid(),name:r.collectionName,note:"",createdAt:new Date().toISOString()};currentCollections.push(collection);collectionMap.set(r.collectionName.toLowerCase(),collection);addedCollections++;}
+      const key=collection.id+"\u0000"+r.code.toUpperCase();
+      const old=colorMap.get(key);
+      const color={id:old?.id||uid(),collectionId:collection.id,code:r.code,name:r.name,hex:r.hex,usedQuantity:r.usedQuantity,remaining:r.remaining,sheetCount:r.sheetCount,createdAt:old?.createdAt||new Date().toISOString()};
+      if(old)updatedColors++;else addedColors++;
+      colorMap.set(key,color);
+    }
+    await BeadDB.replaceAll(currentCollections,[...colorMap.values()]);
+    activeCollectionId=null;$("colorSearch").value="";await refresh();
+    notify(`导入完成：新增 ${addedColors} 种、更新 ${updatedColors} 种颜色`);
+    alert(`Excel 导入完成！\n新增合集：${addedCollections} 个\n新增颜色：${addedColors} 种\n更新颜色：${updatedColors} 种`);
+  }catch(e){alert(`无法导入 Excel：${e.message}`);}finally{$("importExcelInput").value="";}
+}
 $("addCollectionBtn").onclick=$("addCollectionBtn2").onclick=$("emptyAddBtn").onclick=()=>openCollectionDialog();
 $("collectionForm").addEventListener("submit",async e=>{e.preventDefault();const name=$("collectionName").value.trim();if(!name)return;const old=collections.find(c=>c.id===editingCollectionId);await BeadDB.saveCollection({id:editingCollectionId||uid(),name,note:$("collectionNote").value.trim(),createdAt:old?.createdAt||new Date().toISOString()});$("collectionDialog").close();await refresh();notify(editingCollectionId?"合集已更新":"合集已创建");});
 $("collectionList").addEventListener("click",e=>{const b=e.target.closest("[data-open-collection]");if(b)openCollection(b.dataset.openCollection);});
@@ -213,7 +256,7 @@ $("applyConsumeBtn").onclick=async()=>{
   await refresh();notify(`已消耗 ${updates.length} 种颜色；对应使用图纸次数各加 1`);
 };
 $("allColorSearch").oninput=renderAllColors;
-$("exportJsonBtn").onclick=exportJson;$("exportExcelBtn").onclick=exportExcel;$("importJsonInput").onchange=e=>importJson(e.target.files[0]);
+$("exportJsonBtn").onclick=exportJson;$("exportExcelBtn").onclick=exportExcel;$("importJsonInput").onchange=e=>importJson(e.target.files[0]);$("importExcelInput").onchange=e=>importExcel(e.target.files[0]);
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>showView(b.dataset.view));
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$(b.dataset.close).close());
 (async function init(){try{await refresh();}catch(e){console.error(e);alert("数据库初始化失败。请使用较新的 Chrome、Safari 或 Edge 浏览器，并通过 HTTPS 或 localhost 打开网站。");}})();
