@@ -121,7 +121,7 @@ function renderAllColors() {
   const filtered=rows.filter(g=>(!activeLetters.allColor || firstCodeChar(g.code) === activeLetters.allColor) && `${g.code} ${g.name} ${[...g.collections].join(" ")}`.toLowerCase().includes(q));
   $("allColorList").innerHTML=filtered.length?filtered.map(g=>`
     <article class="color-row all-color-row">
-      <div class="color-identity"><span class="swatch" style="background:${escapeHtml(g.hex)}"></span><div><strong>${escapeHtml(g.code)} ${g.name?"· "+escapeHtml(g.name):""}${threshold()>0&&g.remaining<threshold()?'<span class="low-pill">库存不足</span>':""}</strong><small>${escapeHtml([...g.collections].join("、"))} · 来自 ${g.count} 个合集记录</small></div></div>
+      <div class="color-identity"><span class="swatch" style="background:${escapeHtml(g.hex)}"></span><div><strong>${escapeHtml(g.code)} ${g.name?"· "+escapeHtml(g.name):""}${threshold()>0&&g.remaining<threshold()?'<span class="low-pill">库存不足</span>':""}</strong><small>${escapeHtml([...g.collections].join("、"))}</small></div></div>
       <div class="all-color-metrics">
         <span class="compact-metric"><small>使用</small><strong>${fmt(g.usedQuantity)}</strong></span>
         <span class="compact-metric"><small>剩余</small><strong class="remaining ${threshold()>0&&g.remaining<threshold()?"low":""}">${fmt(g.remaining)}</strong></span>

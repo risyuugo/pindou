@@ -94,27 +94,24 @@
   .sheet-badge{font-size:9px;padding:3px 5px}
 }
 
-/* Give the collection/source note under each color more horizontal room on phones. */
-@media(max-width:760px){
-  .all-color-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));}
-  .all-color-grid .all-color-row .color-identity{width:100%;min-width:0;}
-  .all-color-grid .all-color-row .color-identity small{white-space:normal;overflow-wrap:normal;word-break:normal;}
-}
-
-
-/* Responsive overview rows and wider source note in all-color cards. */
+/* Mobile: keep cards in multiple columns and show collection names without the record-count suffix. */
 @media(max-width:760px){
   .overview-mini{width:100%;max-width:none;grid-template-columns:repeat(3,minmax(0,1fr));}
   .overview-mini div{justify-content:center;min-width:0;white-space:nowrap;}
-  .stats-grid{width:100%;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));}
-  .stats-grid .stat-card{width:100%;min-width:0;}
-  .all-color-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));}
-  .all-color-grid .all-color-row .color-identity{display:flex;align-items:center;width:100%;min-width:0;}
+  .stats-grid{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
+  .stats-grid .stat-card{width:100%;min-width:0;padding:12px;gap:9px;}
+  .all-color-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
+  .all-color-grid .all-color-row{min-width:0;padding:10px;}
+  .all-color-grid .all-color-row .color-identity{display:flex;align-items:center;width:100%;min-width:0;gap:8px;}
   .all-color-grid .all-color-row .color-identity>div{flex:1;min-width:0;}
-  .all-color-grid .all-color-row .color-identity small{display:block;white-space:nowrap;word-break:keep-all;overflow-wrap:normal;font-size:9px;letter-spacing:-.35px;}
+  .all-color-grid .all-color-row .color-identity small{display:block;white-space:normal;word-break:normal;overflow-wrap:anywhere;font-size:10px;letter-spacing:-.2px;}
 }
 @media(max-width:370px){
-  .overview-mini{grid-template-columns:1fr;gap:5px;}
-  .overview-mini div{justify-content:flex-start;}
-  .stats-grid{grid-template-columns:1fr;}
+  .overview-mini{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;}
+  .overview-mini div{justify-content:center;font-size:10px;}
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
+  .stats-grid .stat-card{padding:9px 7px;gap:6px;}
+  .stats-grid .stat-card strong{font-size:17px;}
+  .all-color-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
+  .all-color-grid .all-color-row{padding:8px;}
 }
