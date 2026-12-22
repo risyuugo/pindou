@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f4ef">
+  <title>拼豆库存管理</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="拼豆库存管理首页">
+      <span class="brand-mark">▦</span>
+      <span>拼豆库存管理</span>
+    </a>
+    <span class="local-tag"><i></i> 数据保存在本机</span>
+  </header>
+
+  <main class="app-shell">
+    <section class="welcome">
+      <div>
+        <p class="eyebrow">BEAD INVENTORY</p>
+        <h1>我的拼豆仓库</h1>
+        <p class="subheading">把每一种颜色和库存，都整理得清清楚楚。</p>
+      </div>
+      <button class="primary-btn" id="addCollectionBtn">＋ 新建合集</button>
+    </section>
+
+    <section class="stats-grid" aria-label="库存概况">
+      <article class="stat-card"><span class="stat-icon lavender">▤</span><div><p>合集数量</p><strong id="statCollections">0</strong></div></article>
+      <article class="stat-card"><span class="stat-icon peach">●</span><div><p>颜色种类</p><strong id="statColors">0</strong></div></article>
+      <article class="stat-card"><span class="stat-icon mint">▣</span><div><p>剩余豆子</p><strong id="statRemaining">0</strong></div></article>
+      <article class="stat-card warning-stat"><span class="stat-icon rose">!</span><div><p>低库存提醒</p><strong id="statLow">0</strong></div></article>
+    </section>
+
+    <section class="threshold-setting">
+      <label for="globalThreshold">统一低库存提醒阈值</label>
+      <span>所有合集共用此数值，剩余数量低于阈值时提醒</span>
+      <div><input id="globalThreshold" type="number" min="0" step="1" value="20"><small>颗（设为 0 关闭提醒）</small></div>
+    </section>
+
+    <nav class="tabs" aria-label="功能导航">
+      <button class="tab active" data-view="collections">合集与库存</button>
+      <button class="tab" data-view="allcolors">全颜色汇总</button>
+      <button class="tab" data-view="consume">批量消耗</button>
+      <button class="tab" data-view="restock">批量补豆</button>
+      <button class="tab" data-view="backup">备份与导出</button>
+    </nav>
+
+    <section id="view-collections" class="view active">
+      <div class="section-heading">
+        <div><h2>我的合集</h2><p>选择一个合集，查看和管理里面的颜色。</p></div>
+        <button class="outline-btn" id="addCollectionBtn2">＋ 添加合集</button>
+      </div>
+      <div id="collectionList" class="collection-grid"></div>
+      <div id="collectionDetail" class="detail-panel hidden">
+        <div class="detail-header">
+          <div><button class="back-link" id="backToCollections">← 全部合集</button><h2 id="detailTitle"></h2><p id="detailMeta"></p></div>
+          <div class="header-actions"><button class="outline-btn" id="editCollectionBtn">编辑合集</button><button class="danger-ghost" id="deleteCollectionBtn">删除合集</button></div>
+        </div>
+        <div class="detail-toolbar">
+          <label class="search-box"><span>⌕</span><input id="colorSearch" type="search" placeholder="搜索色号或颜色名称"></label>
+          <button class="primary-btn" id="addColorBtn">＋ 添加颜色</button>
+        </div>
+        <div id="colorList" class="color-list"></div>
+      </div>
+      <div id="emptyCollections" class="empty-state hidden"><div class="empty-art">▦</div><h3>还没有拼豆合集</h3><p>先创建一个合集，再添加里面的颜色吧。</p><button class="primary-btn" id="emptyAddBtn">创建第一个合集</button></div>
+    </section>
+
+    <section id="view-allcolors" class="view">
+      <div class="section-heading"><div><h2>全颜色汇总</h2><p>跨所有合集按相同色号合并统计，不同合集里的同一色号会汇总到一行。</p></div></div>
+      <div class="detail-toolbar all-color-toolbar">
+        <label class="search-box"><span>⌕</span><input id="allColorSearch" type="search" placeholder="搜索色号或颜色名称或合集"></label>
+        <label class="sort-control"><span>排序方式</span><select id="allColorSort"><option value="code">色号首字母</option><option value="usedQuantity">使用数量（累计消耗）</option><option value="remaining">剩余数量</option><option value="sheetCount">使用图纸次数</option></select></label>
+        <button type="button" class="outline-btn sort-direction" id="allColorSortDirection" aria-label="切换升序降序">升序 ↑</button>
+      </div>
+      <div id="allColorList" class="color-list"></div>
+    </section>
+
+    <section id="view-consume" class="view">
+      <div class="section-heading"><div><h2>批量消耗</h2><p>填写每种颜色本次消耗的颗数；确认后剩余数量减少，使用图纸次数自动加 1。</p></div></div>
+      <div class="restock-panel">
+        <label class="field"><span>选择合集</span><select id="consumeCollection"></select></label>
+        <label class="search-box batch-search"><span>⌕</span><input id="consumeSearch" type="search" placeholder="搜索色号或颜色名称"></label>
+        <div class="restock-help">只填写本次要消耗的颜色。每种颜色只要本次消耗数量大于 0，使用图纸次数就自动增加 1。</div>
+        <div id="consumeList" class="restock-list"></div>
+        <div class="restock-footer"><span id="consumeSummary">已选择 0 种颜色</span><button class="primary-btn" id="applyConsumeBtn">确认批量消耗</button></div>
+      </div>
+    </section>
+
+    <section id="view-restock" class="view">
+      <div class="section-heading"><div><h2>批量补货</h2><p>选择合集，为多种颜色同时增加库存。</p></div></div>
+      <div class="restock-panel">
+        <label class="field"><span>选择合集</span><select id="restockCollection"></select></label>
+        <label class="search-box batch-search"><span>⌕</span><input id="restockSearch" type="search" placeholder="搜索色号或颜色名称"></label>
+        <div class="restock-help">在需要补货的颜色右侧填写增加数量，留空或填 0 表示不补货。</div>
+        <div id="restockList" class="restock-list"></div>
+        <div class="restock-footer"><span id="restockSummary">已选择 0 种颜色</span><button class="primary-btn" id="applyRestockBtn">确认批量补货</button></div>
+      </div>
+    </section>
+
+    <section id="view-backup" class="view">
+      <div class="section-heading"><div><h2>备份与导出</h2><p>定期备份，避免更换设备或清理浏览器时丢失数据。</p></div></div>
+      <div class="backup-grid">
+        <article class="backup-card"><div class="backup-icon">↧</div><h3>完整备份</h3><p>导出全部合集、颜色、数量和提醒阈值。文件格式为 JSON，可用于恢复数据或迁移设备。</p><button class="primary-btn" id="exportJsonBtn">导出完整备份</button></article>
+        <article class="backup-card"><div class="backup-icon green">▦</div><h3>表格导出</h3><p>把所有合集和颜色整理成 Excel 表格，方便查看、筛选和保存。</p><button class="primary-btn" id="exportExcelBtn">导出 Excel 表格</button></article>
+        <article class="backup-card"><div class="backup-icon amber">↥</div><h3>恢复完整备份</h3><p>从之前导出的 JSON 文件恢复数据。恢复会替换当前浏览器中的全部库存数据。</p><label class="file-btn">选择 JSON 备份<input type="file" id="importJsonInput" accept=".json,application/json"></label></article>
+        <article class="backup-card"><div class="backup-icon amber">▤</div><h3>表格导入</h3><p>导入 Excel 库存表格。按合集名称和色号匹配，已有颜色更新数据，新颜色自动添加，不会删除其他库存。</p><label class="file-btn">选择 Excel 表格<input type="file" id="importExcelInput" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></label></article>
+      </div>
+      <div class="notice"><strong>数据说明</strong><p>网站使用浏览器 IndexedDB 保存数据。手机和电脑的浏览器数据默认不自动同步；请通过 JSON 备份文件在设备之间迁移。清除浏览器网站数据可能会删除库存，请定期备份。</p></div>
+    </section>
+  </main>
+
+  <footer>拼豆库存管理 · 轻松整理每一颗豆子</footer>
+
+  <dialog id="collectionDialog" class="modal">
+    <form id="collectionForm" method="dialog">
+      <div class="modal-heading"><div><p class="eyebrow">COLLECTION</p><h2 id="collectionDialogTitle">新建合集</h2></div><button type="button" class="close-btn" data-close="collectionDialog">×</button></div>
+      <label class="field"><span>合集名称</span><input id="collectionName" maxlength="40" required placeholder="例如：MARD 拼豆"></label>
+      <label class="field"><span>备注（选填）</span><textarea id="collectionNote" rows="2" placeholder="记录品牌、规格等信息"></textarea></label>
+      <div class="modal-actions"><button type="button" class="outline-btn" data-close="collectionDialog">取消</button><button class="primary-btn" type="submit">保存合集</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="colorDialog" class="modal">
+    <form id="colorForm" method="dialog">
+      <div class="modal-heading"><div><p class="eyebrow">BEAD COLOR</p><h2 id="colorDialogTitle">添加颜色</h2></div><button type="button" class="close-btn" data-close="colorDialog">×</button></div>
+      <div class="form-row">
+        <label class="field"><span>色号 *</span><input id="colorCode" required maxlength="40" placeholder="例如：001"></label>
+        <label class="field"><span>颜色名称</span><input id="colorName" maxlength="40" placeholder="例如：樱花粉"></label>
+      </div>
+      <label class="field"><span>16 进制颜色 *</span><div class="color-input-wrap"><input id="colorHex" required pattern="^#([0-9a-fA-F]{6})$" value="#E9A7B5"><input id="colorPicker" type="color" value="#E9A7B5" aria-label="选择颜色"></div><small>格式示例：#E9A7B5</small></label>
+      <div class="form-row">
+        <label class="field"><span>使用数量</span><input id="colorUsedQuantity" type="number" min="0" step="1" value="0" required><small>累计消耗的豆子数量。</small></label>
+        <label class="field"><span>剩余数量 *</span><input id="colorRemaining" type="number" min="0" step="1" value="0" required></label>
+      </div>
+      <label class="field"><span>使用图纸次数</span><input id="colorSheetCount" type="number" min="0" step="1" value="0" required><small>每次批量消耗会自动加 1，也可以手动修改。</small></label>
+      <div class="modal-actions"><button type="button" class="outline-btn" data-close="colorDialog">取消</button><button class="primary-btn" type="submit">保存颜色</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="js/database.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
