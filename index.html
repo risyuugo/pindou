@@ -27,10 +27,14 @@
       <button class="primary-btn" id="addCollectionBtn">＋ 新建合集</button>
     </section>
 
+    <section class="overview-mini" aria-label="基础统计">
+      <div><span>合集数量</span><strong id="statCollections">0</strong></div>
+      <i></i>
+      <div><span>颜色种类</span><strong id="statColors">0</strong></div>
+    </section>
     <section class="stats-grid" aria-label="库存概况">
-      <article class="stat-card"><span class="stat-icon lavender">▤</span><div><p>合集数量</p><strong id="statCollections">0</strong></div></article>
-      <article class="stat-card"><span class="stat-icon peach">●</span><div><p>颜色种类</p><strong id="statColors">0</strong></div></article>
       <article class="stat-card"><span class="stat-icon mint">▣</span><div><p>剩余豆子</p><strong id="statRemaining">0</strong></div></article>
+      <article class="stat-card"><span class="stat-icon peach">↘</span><div><p>总共使用数量</p><strong id="statUsed">0</strong></div></article>
       <article class="stat-card warning-stat"><span class="stat-icon rose">!</span><div><p>低库存提醒</p><strong id="statLow">0</strong></div></article>
     </section>
 
@@ -63,6 +67,7 @@
           <label class="search-box"><span>⌕</span><input id="colorSearch" type="search" placeholder="搜索色号或颜色名称"></label>
           <button class="primary-btn" id="addColorBtn">＋ 添加颜色</button>
         </div>
+        <div class="letter-jump" id="colorLetterJump" aria-label="按色号首字母跳转"></div>
         <div id="colorList" class="color-list"></div>
       </div>
       <div id="emptyCollections" class="empty-state hidden"><div class="empty-art">▦</div><h3>还没有拼豆合集</h3><p>先创建一个合集，再添加里面的颜色吧。</p><button class="primary-btn" id="emptyAddBtn">创建第一个合集</button></div>
@@ -75,7 +80,8 @@
         <label class="sort-control"><span>排序方式</span><select id="allColorSort"><option value="code">色号首字母</option><option value="usedQuantity">使用数量（累计消耗）</option><option value="remaining">剩余数量</option><option value="sheetCount">使用图纸次数</option></select></label>
         <button type="button" class="outline-btn sort-direction" id="allColorSortDirection" aria-label="切换升序降序">升序 ↑</button>
       </div>
-      <div id="allColorList" class="color-list"></div>
+      <div class="letter-jump" id="allColorLetterJump" aria-label="按色号首字母跳转"></div>
+      <div id="allColorList" class="color-list all-color-grid"></div>
     </section>
 
     <section id="view-consume" class="view">
@@ -83,6 +89,7 @@
       <div class="restock-panel">
         <label class="field"><span>选择合集</span><select id="consumeCollection"></select></label>
         <label class="search-box batch-search"><span>⌕</span><input id="consumeSearch" type="search" placeholder="搜索色号或颜色名称"></label>
+        <div class="letter-jump" id="consumeLetterJump" aria-label="按色号首字母跳转"></div>
         <div class="restock-help">只填写本次要消耗的颜色。每种颜色只要本次消耗数量大于 0，使用图纸次数就自动增加 1。</div>
         <div id="consumeList" class="restock-list"></div>
         <div class="restock-footer"><span id="consumeSummary">已选择 0 种颜色</span><button class="primary-btn" id="applyConsumeBtn">确认批量消耗</button></div>
@@ -94,6 +101,7 @@
       <div class="restock-panel">
         <label class="field"><span>选择合集</span><select id="restockCollection"></select></label>
         <label class="search-box batch-search"><span>⌕</span><input id="restockSearch" type="search" placeholder="搜索色号或颜色名称"></label>
+        <div class="letter-jump" id="restockLetterJump" aria-label="按色号首字母跳转"></div>
         <div class="restock-help">在需要补货的颜色右侧填写增加数量，留空或填 0 表示不补货。</div>
         <div id="restockList" class="restock-list"></div>
         <div class="restock-footer"><span id="restockSummary">已选择 0 种颜色</span><button class="primary-btn" id="applyRestockBtn">确认批量补货</button></div>
@@ -132,10 +140,10 @@
       </div>
       <label class="field"><span>16 进制颜色 *</span><div class="color-input-wrap"><input id="colorHex" required pattern="^#([0-9a-fA-F]{6})$" value="#E9A7B5"><input id="colorPicker" type="color" value="#E9A7B5" aria-label="选择颜色"></div><small>格式示例：#E9A7B5</small></label>
       <div class="form-row">
-        <label class="field"><span>使用数量</span><input id="colorUsedQuantity" type="number" min="0" step="1" value="0" required><small>累计消耗的豆子数量。</small></label>
-        <label class="field"><span>剩余数量 *</span><input id="colorRemaining" type="number" min="0" step="1" value="0" required></label>
+        <label class="field"><span>使用数量</span><input id="colorUsedQuantity" type="number" min="0" step="1"><small>累计消耗的豆子数量。</small></label>
+        <label class="field"><span>剩余数量 *</span><input id="colorRemaining" type="number" min="0" step="1" required></label>
       </div>
-      <label class="field"><span>使用图纸次数</span><input id="colorSheetCount" type="number" min="0" step="1" value="0" required><small>每次批量消耗会自动加 1，也可以手动修改。</small></label>
+      <label class="field"><span>使用图纸次数</span><input id="colorSheetCount" type="number" min="0" step="1"><small>每次批量消耗会自动加 1，也可以手动修改。</small></label>
       <div class="modal-actions"><button type="button" class="outline-btn" data-close="colorDialog">取消</button><button class="primary-btn" type="submit">保存颜色</button></div>
     </form>
   </dialog>
